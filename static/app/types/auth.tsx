@@ -148,6 +148,7 @@ export type AuthConfig = {
   } | null;
   serverHostname: string;
   vstsLoginLink: string;
+  loginBanner?: string;
 };
 
 export type AuthConfigResponse = AuthConfig | {nextUri: string};
