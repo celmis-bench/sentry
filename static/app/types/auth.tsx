@@ -142,9 +142,15 @@ export type AuthConfig = {
   githubLoginLink: string;
   googleLoginLink: string;
   hasNewsletter: boolean;
+  pendingMfa: {
+    mfaMethods: Array<{id: 'recovery' | 'sms' | 'totp' | 'u2f'}>;
+    mfaRequired: true;
+  } | null;
   serverHostname: string;
   vstsLoginLink: string;
 };
+
+export type AuthConfigResponse = AuthConfig | {nextUri: string};
 
 // Users can have SSO providers of their own (social login with github)
 // and organizations can have SSO configuration for SAML/google domain/okta.
