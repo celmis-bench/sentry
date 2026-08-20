@@ -188,6 +188,45 @@ describe('LogsAggregateTable', () => {
     });
   });
 
+  it('renders an empty boolean group-by as "(no value)" rather than a second false', () => {
+    const booleanRouterConfig = {
+      ...initialRouterConfig,
+      location: {
+        ...initialRouterConfig.location,
+        query: {
+          ...initialRouterConfig.location.query,
+          [LOGS_GROUP_BY_KEY]: 'is_equal',
+          [LOGS_AGGREGATE_SORT_BYS_KEY]: '-count(message)',
+          [LOGS_AGGREGATE_FN_KEY]: 'count',
+          [LOGS_AGGREGATE_PARAM_KEY]: 'message',
+        },
+      },
+    };
+
+    render(
+      <LogsAggregateTableWithParamsProvider
+        aggregatesTableResult={createAggregatesTableResult({
+          data: {
+            data: [
+              {is_equal: false, 'count(message)': 40_000_000},
+              {is_equal: true, 'count(message)': 1_000_000},
+              {is_equal: '', 'count(message)': 168_000},
+            ],
+            meta: {
+              fields: {is_equal: 'boolean', 'count(message)': 'integer'},
+              units: {},
+            },
+          },
+        })}
+      />,
+      {initialRouterConfig: booleanRouterConfig}
+    );
+
+    expect(screen.getByText('true')).toBeInTheDocument();
+    expect(screen.getByText('(no value)')).toBeInTheDocument();
+    expect(screen.getAllByText('false')).toHaveLength(1);
+  });
+
   it('renders top result colors when the page is the first one', () => {
     const aggregatesTableResult = createAggregatesTableResult({
       data: {
